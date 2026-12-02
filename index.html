@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Joven &amp; Janice — Wedding Invitation</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf5f3;--card:#fff;--ink:#3a1a20;--muted:#7a5a60;--burg:#6d1a2c;--burg2:#8e2b40;--gold:#b88a4a;--line:#e6d3cf;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#1d0d12;--card:#2a1319;--ink:#f6e9e6;--muted:#cfaeb3;--burg:#c9546b;--burg2:#a53c52;--gold:#d8b077;--line:#4a2630}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Jost,system-ui,sans-serif;font-weight:300;line-height:1.6}
+.hero{background:linear-gradient(160deg,#4a0f1d,#7a1e33 60%,#5a1424);color:#fff;text-align:center;padding:72px 20px 64px}
+.hero small{letter-spacing:.35em;text-transform:uppercase;font-size:.75rem;opacity:.85}
+.hero h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(3rem,13vw,6rem);margin:14px 0 6px;line-height:1.05}
+.hero p{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:1.3rem;margin:0}
+.date{display:inline-block;margin-top:26px;border-top:1px solid #d8b077;border-bottom:1px solid #d8b077;padding:10px 26px;letter-spacing:.25em;text-transform:uppercase;font-size:.9rem}
+#cd{display:flex;gap:14px;justify-content:center;margin-top:28px}
+#cd div{min-width:62px}#cd b{display:block;font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600}#cd span{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
+main{max-width:720px;margin:0 auto;padding:0 18px 60px}
+section{margin-top:44px;text-align:center}
+h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:2rem;color:var(--burg);margin:0 0 6px}
+.orn{color:var(--gold);letter-spacing:.5em;margin-bottom:18px}
+.grid{display:grid;gap:16px}@media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 20px}
+.card h3{font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin:0 0 4px;color:var(--burg)}
+.card .t{color:var(--gold);font-weight:500;letter-spacing:.12em}
+.card p{margin:6px 0;color:var(--muted)}
+.card a{color:var(--burg);font-weight:500}
+.palette{display:flex;justify-content:center;gap:10px;margin-top:14px}.palette i{width:34px;height:34px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.gi{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--card);aspect-ratio:1/1}.gi img,.gi video{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+#lb{position:fixed;inset:0;background:rgba(20,5,9,.92);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}#lb img{max-width:100%;max-height:100%;border-radius:8px}
+form{text-align:left;display:grid;gap:14px}
+label{font-size:.85rem;color:var(--muted);display:grid;gap:5px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;font-weight:500;background:var(--burg);color:#fff;border:0;border-radius:999px;padding:13px 24px;cursor:pointer}
+.msg{text-align:center;color:var(--burg);font-weight:500;min-height:1.4em}
+footer{text-align:center;padding:30px 18px 50px;font-family:'Great Vibes',cursive;font-size:2rem;color:var(--burg)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="hero">
+  <small>Together with their families</small>
+  <h1>Joven &amp; Janice</h1>
+  <p>invite you to celebrate their wedding</p>
+  <div class="date">February 20, 2027</div>
+  <div id="cd" aria-label="Countdown"></div>
+</header>
+
+<main>
+  <section>
+    <h2>Join Us</h2><div class="orn">✦ ✦ ✦</div>
+    <div class="grid">
+      <div class="card">
+        <h3>The Ceremony</h3>
+        <div class="t">2:00 PM</div>
+        <p><b>Mabuting Pastol Parish Church</b><br>Dasmariñas, Cavite</p>
+        <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Mabuting+Pastol+Parish+Church+Dasmarinas+Cavite" target="_blank" rel="noopener">View map</a></p>
+      </div>
+      <div class="card">
+        <h3>The Reception</h3>
+        <div class="t">Following the ceremony</div>
+        <p><b>Balai Ibayo</b><br>Langkaan 2, Dasmariñas, Cavite</p>
+        <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Balai+Ibayo+Langkaan+Dasmarinas+Cavite" target="_blank" rel="noopener">View map</a></p>
+      </div>
+    </div>
+    <p style="margin-top:18px;color:var(--muted)">Please arrive 15–30 minutes early.</p>
+  </section>
+
+  <section>
+    <h2>Our Colors</h2><div class="orn">✦</div>
+    <p style="color:var(--muted)">Our theme is <b>burgundy</b>. You’re warmly invited to dress in shades of burgundy, wine and blush.</p>
+    <div class="palette"><i style="background:#4a0f1d"></i><i style="background:#6d1a2c"></i><i style="background:#8e2b40"></i><i style="background:#c98a96"></i><i style="background:#e9d3cf"></i></div>
+  </section>
+
+  <section id="gallery">
+    <h2>Our Prenup</h2><div class="orn">✦ ✦ ✦</div>
+    <p id="gempty" style="color:var(--muted)">Photos and videos coming soon.</p>
+    <div class="gal" id="gal"></div>
+  </section>
+
+  <section id="rsvp">
+    <h2>RSVP</h2><div class="orn">✦ ✦ ✦</div>
+    <p style="color:var(--muted)">Kindly reply on or before <b>January 10, 2027</b>.</p>
+    <div class="card">
+      <form id="f">
+        <label>Full name<input name="name" required maxlength="80" autocomplete="name"></label>
+        <label>Will you attend?
+          <select name="attending"><option value="Joyfully accepts">Joyfully accepts</option><option value="Regretfully declines">Regretfully declines</option></select>
+        </label>
+        <div class="row" id="gr">
+          <label>Number of guests (including you)<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+          <label>Phone (optional)<input name="phone" maxlength="30" inputmode="tel"></label>
+        </div>
+        <label>Names of other guests (optional)<input name="other_guests" maxlength="200"></label>
+        <label>Message for the couple (optional)<textarea name="message" rows="3" maxlength="400"></textarea></label>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none">
+        <button type="submit" id="sb">Send RSVP</button>
+        <div class="msg" id="msg"></div>
+      </form>
+    </div>
+  </section>
+</main>
+<footer>Joven &amp; Janice</footer>
+
+<script>
+/* ===== SETTINGS: edit this one line (see README.md) ===== */
+var RSVP_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+/* ======================================================== */
+
+(function(){
+var target=new Date("2027-02-20T14:00:00+08:00");
+function tick(){var d=target-new Date(),el=document.getElementById("cd");
+ if(d<=0){el.textContent="";return}
+ var s=Math.floor(d/1000),v=[["Days",Math.floor(s/86400)],["Hours",Math.floor(s%86400/3600)],["Min",Math.floor(s%3600/60)],["Sec",s%60]];
+ el.innerHTML=v.map(function(x){return "<div><b>"+x[1]+"</b><span>"+x[0]+"</span></div>"}).join("")}
+tick();setInterval(tick,1000);
+
+/* Gallery: reads gallery.json, a list of files inside the media folder */
+fetch("gallery.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(list){
+ var g=document.getElementById("gal");
+ if(!Array.isArray(list)||!list.length)return;
+ document.getElementById("gempty").hidden=true;
+ list.forEach(function(p){
+  var w=document.createElement("div");w.className="gi";var m;
+  if(/\.(mp4|webm|mov|m4v)$/i.test(p)){m=document.createElement("video");m.src=p;m.controls=true;m.preload="metadata";m.playsInline=true}
+  else{m=document.createElement("img");m.src=p;m.alt="Prenup photo";m.loading="lazy";
+   m.addEventListener("click",function(){var lb=document.createElement("div");lb.id="lb";var i=document.createElement("img");i.src=p;lb.appendChild(i);lb.addEventListener("click",function(){lb.remove()});document.body.appendChild(lb)})}
+  w.appendChild(m);g.appendChild(w)});
+}).catch(function(){});
+
+/* RSVP */
+var f=document.getElementById("f"),msg=document.getElementById("msg"),sb=document.getElementById("sb");
+f.attending.addEventListener("change",function(){document.getElementById("gr").hidden=f.attending.value!=="Joyfully accepts"});
+f.addEventListener("submit",function(e){
+ e.preventDefault();
+ if(RSVP_ENDPOINT.indexOf("YOUR_FORM_ID")>-1){msg.textContent="RSVP isn’t connected yet. Please contact the couple directly.";return}
+ sb.disabled=true;msg.textContent="Sending…";
+ var data=new FormData(f);data.append("_subject","New RSVP: "+f.name.value);
+ fetch(RSVP_ENDPOINT,{method:"POST",body:data,headers:{Accept:"application/json"}}).then(function(r){
+  if(!r.ok)throw 0;
+  msg.textContent=f.attending.value==="Joyfully accepts"?"Thank you, "+f.name.value+"! We can’t wait to celebrate with you. ❤":"Thank you for letting us know, "+f.name.value+". You’ll be missed.";
+  f.reset();
+ }).catch(function(){msg.textContent="Sorry, we couldn’t send your RSVP. Please try again."}).then(function(){sb.disabled=false});
+});
+})();
+</script>
+</body>
+</html>
