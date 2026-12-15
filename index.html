@@ -7,9 +7,15 @@
   <meta name="description" content="Join Joven and Janice as they celebrate their wedding on February 20, 2027 in Dasmariñas City.">
   <title>Joven &amp; Janice — Wedding Invitation</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23641d31'/%3E%3Ctext x='50' y='69' text-anchor='middle' font-size='62' fill='%23f1dcb9'%3EJ%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
+      --font-body: "Jost", "Avenir Next", sans-serif;
+      --font-display: "Cormorant Garamond", "Baskerville", Georgia, serif;
+      --font-script: "Great Vibes", "Brush Script MT", cursive;
       --paper: #f8f3ed;
       --card: #fffdfa;
       --ink: #39262a;
@@ -27,7 +33,7 @@
       margin: 0;
       background: var(--paper);
       color: var(--ink);
-      font-family: system-ui, sans-serif;
+      font-family: var(--font-body);
       font-weight: 300;
       line-height: 1.65;
     }
@@ -60,7 +66,7 @@
     .eyebrow { margin: 0; font-size: .75rem; }
     .hero h1 {
       margin: 16px 0 0;
-      font-family: cursive;
+      font-family: var(--font-script);
       font-size: clamp(4.2rem, 14vw, 7.3rem);
       font-weight: 400;
       line-height: 1.1;
@@ -69,7 +75,7 @@
     .ampersand { color: #e6c99c; }
     .invite-line {
       margin: 8px 0 0;
-      font-family: Georgia, serif;
+      font-family: var(--font-display);
       font-size: clamp(1.3rem, 4vw, 1.8rem);
       font-style: italic;
     }
@@ -90,13 +96,13 @@
     .countdown div { min-width: 46px; }
     .countdown strong {
       display: block;
-      font-family: Georgia, serif;
+      font-family: var(--font-display);
       font-size: 2rem;
       font-weight: 500;
       line-height: 1.1;
     }
     .countdown span { font-size: .65rem; letter-spacing: .13em; text-transform: uppercase; }
-    .countdown-note { margin: 26px 0 0; color: #f1dcb9; font-family: Georgia, serif; font-size: 1.25rem; }
+    .countdown-note { margin: 26px 0 0; color: #f1dcb9; font-family: var(--font-display); font-size: 1.25rem; }
     .countdown[hidden] { display: none; }
 
     main { width: min(100% - 36px, 850px); margin: 0 auto; padding: 58px 0 68px; }
@@ -104,7 +110,7 @@
     h2 {
       margin: 0;
       color: var(--wine);
-      font-family: Georgia, serif;
+      font-family: var(--font-display);
       font-size: clamp(2.1rem, 6vw, 2.7rem);
       font-weight: 500;
       line-height: 1.15;
@@ -131,7 +137,7 @@
     .event-card h3 {
       margin: 8px 0 3px;
       color: var(--wine);
-      font-family: Georgia, serif;
+      font-family: var(--font-display);
       font-size: 1.8rem;
       font-weight: 500;
     }
@@ -221,7 +227,7 @@
     }
     .admin-access summary { padding: 14px 0; color: var(--wine); cursor: pointer; font-size: .9rem; font-weight: 500; }
     .admin-content { padding: 0 0 22px; }
-    .admin-content h3 { margin: 24px 0 10px; color: var(--wine); font-family: Georgia, serif; font-size: 1.45rem; font-weight: 500; }
+    .admin-content h3 { margin: 24px 0 10px; color: var(--wine); font-family: var(--font-display); font-size: 1.45rem; font-weight: 500; }
     .admin-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .table-wrap { overflow-x: auto; margin-top: 12px; }
     .rsvp-table { width: 100%; border-collapse: collapse; font-size: .88rem; text-align: left; }
@@ -233,7 +239,7 @@
       padding: 24px 18px 40px;
       color: var(--wine);
       text-align: center;
-      font-family: cursive;
+      font-family: var(--font-script);
       font-size: 2.5rem;
     }
 
