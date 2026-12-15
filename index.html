@@ -642,47 +642,48 @@
         </form>
       </div>
 
-      <details class="admin-access" id="admin-access" hidden>
-        <summary>Couple’s photo &amp; RSVP manager</summary>
-        <div class="admin-content">
-          <p class="hint">Sign in with the couple’s Supabase admin account to view replies and manage prenup photos.</p>
-          <form class="form-grid" id="admin-login">
-            <label class="field">Admin email
-              <input name="email" type="email" required autocomplete="username">
-            </label>
-            <label class="field">Password
-              <input name="password" type="password" required autocomplete="current-password">
-            </label>
-            <button class="primary-button" id="admin-login-submit" type="submit">Sign in</button>
-          </form>
-          <p class="status" id="admin-status" role="status" aria-live="polite"></p>
-
-          <div class="admin-content" id="admin-panel" hidden>
-            <div class="admin-toolbar">
-              <h3>Guest replies</h3>
-              <button class="secondary-button" id="admin-signout" type="button">Sign out</button>
-            </div>
-            <div class="table-wrap">
-              <table class="rsvp-table">
-                <thead><tr><th>Name</th><th>Reply</th><th>Guests</th><th>Received</th></tr></thead>
-                <tbody id="rsvp-rows"></tbody>
-              </table>
-            </div>
-            <p class="status" id="rsvp-list-status" role="status" aria-live="polite"></p>
-
-            <h3>Upload prenup photos &amp; videos</h3>
-            <form class="form-grid" id="photo-upload-form">
-              <label class="field">Choose photos or videos
-                <input name="photos" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" multiple required>
-                <span class="hint">JPG, PNG, or WebP photos up to 10 MB each; MP4 videos up to 50 MB each. Uploads are visible to everyone.</span>
-              </label>
-              <button class="primary-button" id="photo-upload-submit" type="submit">Upload selected media</button>
-            </form>
-            <p class="status" id="photo-upload-status" role="status" aria-live="polite"></p>
-          </div>
-        </div>
-      </details>
     </section>
+
+    <details class="admin-access" id="admin-access" hidden>
+      <summary>Couple’s photo &amp; RSVP manager</summary>
+      <div class="admin-content">
+        <p class="hint">Sign in with the couple’s Supabase admin account to view replies and manage prenup photos.</p>
+        <form class="form-grid" id="admin-login">
+          <label class="field">Admin email
+            <input name="email" type="email" required autocomplete="username">
+          </label>
+          <label class="field">Password
+            <input name="password" type="password" required autocomplete="current-password">
+          </label>
+          <button class="primary-button" id="admin-login-submit" type="submit">Sign in</button>
+        </form>
+        <p class="status" id="admin-status" role="status" aria-live="polite"></p>
+
+        <div class="admin-content" id="admin-panel" hidden>
+          <div class="admin-toolbar">
+            <h3>Guest replies</h3>
+            <button class="secondary-button" id="admin-signout" type="button">Sign out</button>
+          </div>
+          <div class="table-wrap">
+            <table class="rsvp-table">
+              <thead><tr><th>Name</th><th>Reply</th><th>Guests</th><th>Received</th></tr></thead>
+              <tbody id="rsvp-rows"></tbody>
+            </table>
+          </div>
+          <p class="status" id="rsvp-list-status" role="status" aria-live="polite"></p>
+
+          <h3>Upload prenup photos &amp; videos</h3>
+          <form class="form-grid" id="photo-upload-form">
+            <label class="field">Choose photos or videos
+              <input name="photos" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" multiple required>
+              <span class="hint">JPG, PNG, or WebP photos up to 10 MB each; MP4 videos up to 50 MB each. Uploads are visible to everyone.</span>
+            </label>
+            <button class="primary-button" id="photo-upload-submit" type="submit">Upload selected media</button>
+          </form>
+          <p class="status" id="photo-upload-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </details>
   </main>
 
   <footer>With love, Joven &amp; Janice</footer>
