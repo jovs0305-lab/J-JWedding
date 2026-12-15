@@ -26,6 +26,10 @@
   var rsvpSubmit = document.getElementById("rsvp-submit");
   var galleryStatus = document.getElementById("gallery-status");
   var photoGallery = document.getElementById("photo-gallery");
+  var galleryControls = document.getElementById("gallery-controls");
+  var galleryDots = document.getElementById("gallery-dots");
+  var galleryIndex = 0;
+  var galleryFiles = [];
   var adminAccess = document.getElementById("admin-access");
   var adminLogin = document.getElementById("admin-login");
   var adminLoginSubmit = document.getElementById("admin-login-submit");
@@ -148,43 +152,68 @@
     return baseUrl + "/storage/v1/object/public/prenup-photos/" + safeName;
   }
 
+  function showGallerySlide(index) {
+    if (!galleryFiles.length) return;
+    galleryIndex = (index + galleryFiles.length) % galleryFiles.length;
+    var item = galleryFiles[galleryIndex];
+    var figure = document.createElement("figure");
+    var image = document.createElement("img");
+    image.src = publicPhotoUrl(item.name);
+    image.alt = "Prenup photo " + (galleryIndex + 1);
+    image.decoding = "async";
+    image.fetchPriority = "high";
+    figure.className = "photo-card";
+    figure.appendChild(image);
+
+    if (accessToken) {
+      var caption = document.createElement("figcaption");
+      var removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.className = "delete-button";
+      removeButton.textContent = "Remove photo";
+      removeButton.addEventListener("click", function () {
+        removePhoto(item.name, removeButton);
+      });
+      caption.appendChild(removeButton);
+      figure.appendChild(caption);
+    }
+
+    photoGallery.replaceChildren(figure);
+    Array.from(galleryDots.children).forEach(function (dot, dotIndex) {
+      dot.setAttribute("aria-current", dotIndex === galleryIndex ? "true" : "false");
+    });
+    setStatus(galleryStatus, "");
+  }
+
   function renderGallery(items) {
     photoGallery.replaceChildren();
-    var files = (Array.isArray(items) ? items : []).filter(function (item) {
+    galleryDots.replaceChildren();
+    galleryFiles = (Array.isArray(items) ? items : []).filter(function (item) {
       return item && typeof item.name === "string" && item.name.indexOf("/") === -1;
     });
 
-    if (!files.length) {
+    if (!galleryFiles.length) {
+      galleryControls.hidden = true;
       setStatus(galleryStatus, "Prenup photos will appear here soon.");
       return;
     }
 
-    files.forEach(function (item) {
-      var figure = document.createElement("figure");
-      var image = document.createElement("img");
-      image.src = publicPhotoUrl(item.name);
-      image.alt = "Prenup photo";
-      image.loading = "lazy";
-      image.decoding = "async";
-      figure.className = "photo-card";
-      figure.appendChild(image);
-
-      if (accessToken) {
-        var caption = document.createElement("figcaption");
-        var removeButton = document.createElement("button");
-        removeButton.type = "button";
-        removeButton.className = "delete-button";
-        removeButton.textContent = "Remove photo";
-        removeButton.addEventListener("click", function () {
-          removePhoto(item.name, removeButton);
-        });
-        caption.appendChild(removeButton);
-        figure.appendChild(caption);
-      }
-
-      photoGallery.appendChild(figure);
+    galleryFiles.forEach(function (_, index) {
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "gallery-dot";
+      dot.setAttribute("aria-label", "Show prenup photo " + (index + 1));
+      dot.setAttribute("aria-current", "false");
+      dot.addEventListener("click", function () {
+        showGallerySlide(index);
+      });
+      galleryDots.appendChild(dot);
     });
-    setStatus(galleryStatus, files.length + (files.length === 1 ? " prenup photo" : " prenup photos"));
+
+    galleryControls.hidden = galleryFiles.length < 2;
+    document.getElementById("gallery-previous").hidden = galleryFiles.length < 2;
+    document.getElementById("gallery-next").hidden = galleryFiles.length < 2;
+    showGallerySlide(Math.min(galleryIndex, galleryFiles.length - 1));
   }
 
   function loadGallery() {
@@ -349,6 +378,19 @@
   adminLogin.addEventListener("submit", signIn);
   document.getElementById("admin-signout").addEventListener("click", signOut);
   photoUploadForm.addEventListener("submit", uploadPhotos);
+  document.getElementById("gallery-previous").addEventListener("click", function () {
+    showGallerySlide(galleryIndex - 1);
+  });
+  document.getElementById("gallery-next").addEventListener("click", function () {
+    showGallerySlide(galleryIndex + 1);
+  });
+  photoGallery.addEventListener("keydown", function (event) {
+    if (event.key === "ArrowLeft" && galleryFiles.length > 1) {
+      showGallerySlide(galleryIndex - 1);
+    } else if (event.key === "ArrowRight" && galleryFiles.length > 1) {
+      showGallerySlide(galleryIndex + 1);
+    }
+  });
 
   updateCountdown();
   window.setInterval(updateCountdown, 1000);
