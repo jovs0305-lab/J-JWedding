@@ -163,6 +163,72 @@
       border-radius: 50%;
       box-shadow: 0 0 0 1px var(--line);
     }
+
+    .content-card {
+      max-width: 650px;
+      margin: 0 auto;
+      padding: 26px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      text-align: left;
+    }
+
+    .form-grid { display: grid; gap: 16px; }
+    .field { display: grid; gap: 6px; color: var(--muted); font-size: .9rem; }
+    .field input, .field select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    .primary-button, .secondary-button, .delete-button {
+      min-height: 44px;
+      padding: 10px 18px;
+      border: 1px solid var(--wine);
+      border-radius: 3px;
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .primary-button { background: var(--wine); color: #fff; }
+    .secondary-button { background: transparent; color: var(--wine); }
+    .delete-button { min-height: 36px; padding: 5px 10px; background: transparent; color: var(--wine); font-size: .85rem; }
+    button:disabled { cursor: wait; opacity: .6; }
+    .status { min-height: 1.65em; margin: 10px 0 0; color: var(--wine); font-size: .9rem; }
+    .hint { margin: 0; color: var(--muted); font-size: .85rem; }
+    .guest-count-field[hidden] { display: none; }
+
+    .photo-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .photo-card { margin: 0; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
+    .photo-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+    .photo-card figcaption { display: flex; justify-content: center; padding: 8px; }
+    .admin-access {
+      max-width: 650px;
+      margin: 26px auto 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+    .admin-access summary { padding: 14px 0; color: var(--wine); cursor: pointer; font-size: .9rem; font-weight: 500; }
+    .admin-content { padding: 0 0 22px; }
+    .admin-content h3 { margin: 24px 0 10px; color: var(--wine); font-family: Georgia, serif; font-size: 1.45rem; font-weight: 500; }
+    .admin-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    .rsvp-table { width: 100%; border-collapse: collapse; font-size: .88rem; text-align: left; }
+    .rsvp-table th, .rsvp-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); }
+    .rsvp-table th { color: var(--wine); font-weight: 500; }
+    .rsvp-table td { color: var(--muted); }
+
     footer {
       padding: 24px 18px 40px;
       color: var(--wine);
@@ -234,47 +300,85 @@
         </div>
       </div>
     </section>
+
+    <section id="prenup" aria-labelledby="prenup-heading">
+      <h2 id="prenup-heading">Our prenup</h2>
+      <p class="ornament" aria-hidden="true">✦ ✧ ✦</p>
+      <p class="intro">A few favorite moments from our prenup. Photos added by the couple will appear here.</p>
+      <p class="status" id="gallery-status" role="status" aria-live="polite">Loading photos…</p>
+      <div class="photo-gallery" id="photo-gallery"></div>
+    </section>
+
+    <section id="rsvp" aria-labelledby="rsvp-heading">
+      <h2 id="rsvp-heading">Kindly reply</h2>
+      <p class="ornament" aria-hidden="true">✦</p>
+      <p class="intro">Please let us know if you can join us. Guest count includes the person submitting the RSVP.</p>
+      <p class="status" id="backend-notice" role="status" hidden></p>
+      <div class="content-card">
+        <form class="form-grid" id="rsvp-form">
+          <label class="field">Your full name
+            <input name="full_name" required maxlength="80" autocomplete="name">
+          </label>
+          <label class="field">Will you attend?
+            <select name="attending" id="rsvp-attending">
+              <option value="yes">Joyfully accepts</option>
+              <option value="no">Regretfully declines</option>
+            </select>
+          </label>
+          <label class="field guest-count-field" id="guest-count-field">Total number attending
+            <input name="guest_count" id="guest-count" type="number" min="1" step="1" value="1" inputmode="numeric" required>
+            <span class="hint">Include yourself in the count.</span>
+          </label>
+          <button class="primary-button" id="rsvp-submit" type="submit">Send RSVP</button>
+          <p class="status" id="rsvp-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <details class="admin-access" id="admin-access" hidden>
+        <summary>Couple’s photo &amp; RSVP manager</summary>
+        <div class="admin-content">
+          <p class="hint">Sign in with the couple’s Supabase admin account to view replies and manage prenup photos.</p>
+          <form class="form-grid" id="admin-login">
+            <label class="field">Admin email
+              <input name="email" type="email" required autocomplete="username">
+            </label>
+            <label class="field">Password
+              <input name="password" type="password" required autocomplete="current-password">
+            </label>
+            <button class="primary-button" id="admin-login-submit" type="submit">Sign in</button>
+          </form>
+          <p class="status" id="admin-status" role="status" aria-live="polite"></p>
+
+          <div class="admin-content" id="admin-panel" hidden>
+            <div class="admin-toolbar">
+              <h3>Guest replies</h3>
+              <button class="secondary-button" id="admin-signout" type="button">Sign out</button>
+            </div>
+            <div class="table-wrap">
+              <table class="rsvp-table">
+                <thead><tr><th>Name</th><th>Reply</th><th>Guests</th><th>Received</th></tr></thead>
+                <tbody id="rsvp-rows"></tbody>
+              </table>
+            </div>
+            <p class="status" id="rsvp-list-status" role="status" aria-live="polite"></p>
+
+            <h3>Upload prenup photos</h3>
+            <form class="form-grid" id="photo-upload-form">
+              <label class="field">Choose photos
+                <input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+                <span class="hint">JPG, PNG, or WebP; up to 10 MB per photo. Uploaded photos are visible to everyone.</span>
+              </label>
+              <button class="primary-button" id="photo-upload-submit" type="submit">Upload selected photos</button>
+            </form>
+            <p class="status" id="photo-upload-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </details>
+    </section>
   </main>
 
   <footer>With love, Joven &amp; Janice</footer>
-
-  <script>
-    (function () {
-      var target = new Date("2027-02-20T14:00:00+08:00").getTime();
-      var countdown = document.getElementById("countdown");
-      var note = document.getElementById("countdown-note");
-
-      function updateCountdown() {
-        var remaining = target - Date.now();
-        if (remaining <= 0) {
-          countdown.hidden = true;
-          note.textContent = "Today is the day!";
-          return;
-        }
-
-        var seconds = Math.floor(remaining / 1000);
-        var values = [
-          ["Days", Math.floor(seconds / 86400)],
-          ["Hours", Math.floor((seconds % 86400) / 3600)],
-          ["Minutes", Math.floor((seconds % 3600) / 60)],
-          ["Seconds", seconds % 60]
-        ];
-
-        countdown.replaceChildren();
-        values.forEach(function (value) {
-          var unit = document.createElement("div");
-          var number = document.createElement("strong");
-          var label = document.createElement("span");
-          number.textContent = value[1];
-          label.textContent = value[0];
-          unit.append(number, label);
-          countdown.appendChild(unit);
-        });
-      }
-
-      updateCountdown();
-      window.setInterval(updateCountdown, 1000);
-    }());
-  </script>
+  <script src="config.js"></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

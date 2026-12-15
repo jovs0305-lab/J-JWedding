@@ -1,0 +1,362 @@
+(function () {
+  "use strict";
+
+  var config = window.WEDDING_SUPABASE || {};
+  var baseUrl = (config.url || "").replace(/\/+$/, "");
+  var anonKey = config.anonKey || "";
+  var configured = /^https:\/\/[^/]+$/.test(baseUrl)
+    && anonKey.length > 20
+    && !/YOUR_PROJECT_ID|YOUR_SUPABASE_ANON_KEY/.test(baseUrl + anonKey);
+  var accessToken = null;
+  var allowedTypes = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+  };
+  var maxPhotoBytes = 10 * 1024 * 1024;
+
+  var countdown = document.getElementById("countdown");
+  var countdownNote = document.getElementById("countdown-note");
+  var backendNotice = document.getElementById("backend-notice");
+  var rsvpForm = document.getElementById("rsvp-form");
+  var rsvpAttending = document.getElementById("rsvp-attending");
+  var guestCount = document.getElementById("guest-count");
+  var guestCountField = document.getElementById("guest-count-field");
+  var rsvpStatus = document.getElementById("rsvp-status");
+  var rsvpSubmit = document.getElementById("rsvp-submit");
+  var galleryStatus = document.getElementById("gallery-status");
+  var photoGallery = document.getElementById("photo-gallery");
+  var adminAccess = document.getElementById("admin-access");
+  var adminLogin = document.getElementById("admin-login");
+  var adminLoginSubmit = document.getElementById("admin-login-submit");
+  var adminPanel = document.getElementById("admin-panel");
+  var adminStatus = document.getElementById("admin-status");
+  var rsvpRows = document.getElementById("rsvp-rows");
+  var rsvpListStatus = document.getElementById("rsvp-list-status");
+  var photoUploadForm = document.getElementById("photo-upload-form");
+  var photoUploadSubmit = document.getElementById("photo-upload-submit");
+  var photoUploadStatus = document.getElementById("photo-upload-status");
+
+  function setStatus(element, message) {
+    element.textContent = message;
+  }
+
+  function api(path, options, token) {
+    var requestOptions = options || {};
+    var headers = new Headers(requestOptions.headers || {});
+    headers.set("apikey", anonKey);
+    headers.set("Authorization", "Bearer " + (token || anonKey));
+
+    return fetch(baseUrl + path, Object.assign({}, requestOptions, { headers: headers }))
+      .then(function (response) {
+        return response.text().then(function (text) {
+          var body = null;
+          if (text) {
+            try {
+              body = JSON.parse(text);
+            } catch (error) {
+              body = { message: text };
+            }
+          }
+          if (!response.ok) {
+            throw new Error((body && (body.message || body.msg || body.error_description))
+              || "Request failed (" + response.status + ").");
+          }
+          return body;
+        });
+      });
+  }
+
+  function updateCountdown() {
+    var target = new Date("2027-02-20T14:00:00+08:00").getTime();
+    var remaining = target - Date.now();
+    if (remaining <= 0) {
+      countdown.hidden = true;
+      countdownNote.textContent = "Today is the day!";
+      return;
+    }
+
+    var seconds = Math.floor(remaining / 1000);
+    var values = [
+      ["Days", Math.floor(seconds / 86400)],
+      ["Hours", Math.floor((seconds % 86400) / 3600)],
+      ["Minutes", Math.floor((seconds % 3600) / 60)],
+      ["Seconds", seconds % 60]
+    ];
+
+    countdown.replaceChildren();
+    values.forEach(function (value) {
+      var unit = document.createElement("div");
+      var number = document.createElement("strong");
+      var label = document.createElement("span");
+      number.textContent = value[1];
+      label.textContent = value[0];
+      unit.append(number, label);
+      countdown.appendChild(unit);
+    });
+  }
+
+  function toggleGuestCount() {
+    var attending = rsvpAttending.value === "yes";
+    guestCountField.hidden = !attending;
+    guestCount.required = attending;
+  }
+
+  function submitRsvp(event) {
+    event.preventDefault();
+    if (!configured) return;
+
+    var formData = new FormData(rsvpForm);
+    var isAttending = formData.get("attending") === "yes";
+    var count = isAttending ? Number(formData.get("guest_count")) : 0;
+    if (isAttending && (!Number.isSafeInteger(count) || count < 1)) {
+      setStatus(rsvpStatus, "Enter a whole number of at least 1 for your guest count.");
+      return;
+    }
+
+    rsvpSubmit.disabled = true;
+    setStatus(rsvpStatus, "Sending your RSVP…");
+    api("/rest/v1/rsvps", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify({
+        full_name: String(formData.get("full_name")).trim(),
+        attending: isAttending,
+        guest_count: count
+      })
+    }).then(function () {
+      rsvpForm.reset();
+      toggleGuestCount();
+      setStatus(rsvpStatus, "Thank you! Your RSVP has been received.");
+    }).catch(function (error) {
+      console.error("RSVP submission failed:", error);
+      setStatus(rsvpStatus, "We couldn’t send your RSVP. Please try again in a moment.");
+    }).finally(function () {
+      rsvpSubmit.disabled = false;
+    });
+  }
+
+  function publicPhotoUrl(name) {
+    var safeName = name.split("/").map(encodeURIComponent).join("/");
+    return baseUrl + "/storage/v1/object/public/prenup-photos/" + safeName;
+  }
+
+  function renderGallery(items) {
+    photoGallery.replaceChildren();
+    var files = (Array.isArray(items) ? items : []).filter(function (item) {
+      return item && typeof item.name === "string" && item.name.indexOf("/") === -1;
+    });
+
+    if (!files.length) {
+      setStatus(galleryStatus, "Prenup photos will appear here soon.");
+      return;
+    }
+
+    files.forEach(function (item) {
+      var figure = document.createElement("figure");
+      var image = document.createElement("img");
+      image.src = publicPhotoUrl(item.name);
+      image.alt = "Prenup photo";
+      image.loading = "lazy";
+      image.decoding = "async";
+      figure.className = "photo-card";
+      figure.appendChild(image);
+
+      if (accessToken) {
+        var caption = document.createElement("figcaption");
+        var removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "delete-button";
+        removeButton.textContent = "Remove photo";
+        removeButton.addEventListener("click", function () {
+          removePhoto(item.name, removeButton);
+        });
+        caption.appendChild(removeButton);
+        figure.appendChild(caption);
+      }
+
+      photoGallery.appendChild(figure);
+    });
+    setStatus(galleryStatus, files.length + (files.length === 1 ? " prenup photo" : " prenup photos"));
+  }
+
+  function loadGallery() {
+    setStatus(galleryStatus, "Loading photos…");
+    return api("/storage/v1/object/list/prenup-photos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prefix: "",
+        limit: 100,
+        offset: 0,
+        sortBy: { column: "created_at", order: "desc" }
+      })
+    }, accessToken).then(renderGallery).catch(function (error) {
+      console.error("Prenup gallery could not be loaded:", error);
+      setStatus(galleryStatus, "Photos could not be loaded right now. Please try again later.");
+    });
+  }
+
+  function loadRsvps() {
+    setStatus(rsvpListStatus, "Loading replies…");
+    rsvpRows.replaceChildren();
+    return api("/rest/v1/rsvps?select=id,full_name,attending,guest_count,created_at&order=created_at.desc", {}, accessToken)
+      .then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length) {
+          setStatus(rsvpListStatus, "No replies have been submitted yet.");
+          return;
+        }
+
+        rows.forEach(function (row) {
+          var tr = document.createElement("tr");
+          [
+            row.full_name,
+            row.attending ? "Accepts" : "Declines",
+            row.attending ? String(row.guest_count) : "—",
+            new Date(row.created_at).toLocaleString()
+          ].forEach(function (value) {
+            var td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+          });
+          rsvpRows.appendChild(tr);
+        });
+        setStatus(rsvpListStatus, rows.length + (rows.length === 1 ? " reply" : " replies"));
+      }).catch(function (error) {
+        console.error("RSVP list could not be loaded:", error);
+        setStatus(rsvpListStatus, "Replies could not be loaded. Check the Supabase admin setup and try again.");
+      });
+  }
+
+  function signIn(event) {
+    event.preventDefault();
+    var formData = new FormData(adminLogin);
+    adminLoginSubmit.disabled = true;
+    setStatus(adminStatus, "Signing in…");
+
+    api("/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: formData.get("email"),
+        password: formData.get("password")
+      })
+    }).then(function (session) {
+      if (!session || !session.access_token) {
+        throw new Error("Supabase did not return an admin session.");
+      }
+      accessToken = session.access_token;
+      adminLogin.hidden = true;
+      adminPanel.hidden = false;
+      setStatus(adminStatus, "");
+      return Promise.all([loadRsvps(), loadGallery()]);
+    }).catch(function (error) {
+      console.error("Admin sign-in failed:", error);
+      setStatus(adminStatus, "Could not sign in. Check the admin email, password, and Supabase setup.");
+    }).finally(function () {
+      adminLoginSubmit.disabled = false;
+    });
+  }
+
+  function signOut() {
+    var token = accessToken;
+    accessToken = null;
+    adminLogin.hidden = false;
+    adminPanel.hidden = true;
+    adminLogin.reset();
+    setStatus(adminStatus, "Signed out.");
+    loadGallery();
+
+    if (token) {
+      api("/auth/v1/logout", { method: "POST" }, token).catch(function (error) {
+        console.error("Supabase sign-out request failed:", error);
+      });
+    }
+  }
+
+  function removePhoto(name, button) {
+    if (!window.confirm("Remove this prenup photo from the gallery?")) return;
+    button.disabled = true;
+    api("/storage/v1/object/prenup-photos", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prefixes: [name] })
+    }, accessToken).then(loadGallery).catch(function (error) {
+      console.error("Prenup photo could not be removed:", error);
+      setStatus(galleryStatus, "This photo could not be removed. Please try again.");
+      button.disabled = false;
+    });
+  }
+
+  function uploadPhotos(event) {
+    event.preventDefault();
+    var input = photoUploadForm.elements.photos;
+    var files = Array.from(input.files || []);
+    if (!files.length) return;
+
+    var invalid = files.find(function (file) {
+      return !allowedTypes[file.type] || file.size > maxPhotoBytes;
+    });
+    if (invalid) {
+      setStatus(photoUploadStatus, !allowedTypes[invalid.type]
+        ? "Choose only JPG, PNG, or WebP image files."
+        : "Each photo must be 10 MB or smaller.");
+      return;
+    }
+
+    photoUploadSubmit.disabled = true;
+    setStatus(photoUploadStatus, "Uploading photos…");
+    var uploaded = 0;
+    var failures = [];
+
+    files.reduce(function (chain, file) {
+      return chain.then(function () {
+        var path = window.crypto.randomUUID() + "." + allowedTypes[file.type];
+        return api("/storage/v1/object/prenup-photos/" + encodeURIComponent(path), {
+          method: "POST",
+          headers: {
+            "Content-Type": file.type,
+            "x-upsert": "false"
+          },
+          body: file
+        }, accessToken).then(function () {
+          uploaded += 1;
+        }).catch(function (error) {
+          console.error("Photo upload failed:", file.name, error);
+          failures.push(file.name);
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      photoUploadForm.reset();
+      var summary = uploaded + (uploaded === 1 ? " photo uploaded." : " photos uploaded.");
+      if (failures.length) summary += " Could not upload: " + failures.join(", ") + ".";
+      setStatus(photoUploadStatus, summary);
+      return loadGallery();
+    }).finally(function () {
+      photoUploadSubmit.disabled = false;
+    });
+  }
+
+  rsvpAttending.addEventListener("change", toggleGuestCount);
+  rsvpForm.addEventListener("submit", submitRsvp);
+  adminLogin.addEventListener("submit", signIn);
+  document.getElementById("admin-signout").addEventListener("click", signOut);
+  photoUploadForm.addEventListener("submit", uploadPhotos);
+
+  updateCountdown();
+  window.setInterval(updateCountdown, 1000);
+  toggleGuestCount();
+
+  if (!configured) {
+    backendNotice.hidden = false;
+    setStatus(backendNotice, "RSVPs and prenup photos are being set up. Please check back soon.");
+    setStatus(galleryStatus, "The prenup gallery is being set up.");
+    rsvpSubmit.disabled = true;
+  } else {
+    adminAccess.hidden = false;
+    loadGallery();
+  }
+}());
