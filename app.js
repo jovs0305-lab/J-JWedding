@@ -72,7 +72,7 @@
   }
 
   function updateCountdown() {
-    var target = new Date("2027-02-20T14:00:00+08:00").getTime();
+    var target = new Date("2027-02-20T13:30:00+08:00").getTime();
     var remaining = target - Date.now();
     if (remaining <= 0) {
       countdown.hidden = true;
