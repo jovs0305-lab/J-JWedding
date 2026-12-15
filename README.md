@@ -6,13 +6,12 @@ The public invitation is published with GitHub Pages:
 
 The site includes a guest RSVP form and a prenup photo gallery. Guests can submit their reply and total guest count (including themselves). Only the couple’s authorized Supabase account can view RSVP details or upload and remove photos.
 
-## Connect the backend
+## Supabase backend
 
-The front end is deployed, but the RSVP database and photo storage will not be active until a Supabase project is connected:
+The invitation is connected to its Supabase project through [`config.js`](config.js). The RSVP database and prenup gallery require the following setup in the Supabase dashboard:
 
-1. Create a Supabase project.
-2. In the Supabase **SQL Editor**, run the contents of [`supabase-setup.sql`](supabase-setup.sql).
-3. In **Authentication → Users**, create an account for the couple. Copy that user’s ID, then run this in the SQL Editor:
+1. In the Supabase **SQL Editor**, run the contents of [`supabase-setup.sql`](supabase-setup.sql).
+2. In **Authentication → Users**, create an account for the couple. Copy that user’s ID, then run this in the SQL Editor:
 
    ```sql
    insert into public.wedding_admins (user_id)
@@ -20,18 +19,7 @@ The front end is deployed, but the RSVP database and photo storage will not be a
    on conflict do nothing;
    ```
 
-4. Open **Project Settings → API** in Supabase. Copy the project URL and the public anon/publishable key into [`config.js`](config.js):
-
-   ```js
-   window.WEDDING_SUPABASE = {
-     url: "https://YOUR_PROJECT_ID.supabase.co",
-     anonKey: "YOUR_SUPABASE_ANON_KEY"
-   };
-   ```
-
-5. Commit the updated `config.js` to the `main` branch. GitHub Pages will redeploy the connected RSVP form and gallery.
-
-The browser key is public by design. **Never add a Supabase `service_role` or secret key to this repository.** Database row-level security limits public visitors to RSVP inserts and public photo viewing; only user IDs explicitly listed in `wedding_admins` can read RSVPs or manage photos. Uploaded prenup photos are public on the invitation. The storage bucket accepts JPG, PNG, and WebP files up to 10 MB each.
+The Supabase publishable key in `config.js` is public by design. **Never add a Supabase `service_role` or secret key to this repository.** Database row-level security limits public visitors to RSVP inserts and public photo viewing; only user IDs explicitly listed in `wedding_admins` can read RSVPs or manage photos. Uploaded prenup photos are public on the invitation. The storage bucket accepts JPG, PNG, and WebP files up to 10 MB each.
 
 ## Couple’s admin tools
 
