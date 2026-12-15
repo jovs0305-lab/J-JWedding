@@ -16,6 +16,7 @@
       --font-body: "Jost", "Avenir Next", sans-serif;
       --font-display: "Cormorant Garamond", "Baskerville", Georgia, serif;
       --font-script: "Great Vibes", "Brush Script MT", cursive;
+      --page-background: radial-gradient(ellipse at 50% 46%, #fffdfa 0, #f8f3ed 58%, #efe5dc 100%);
       --paper: #f8f3ed;
       --card: #fffdfa;
       --ink: #39262a;
@@ -32,7 +33,7 @@
     body { min-height: 100vh; }
     body {
       margin: 0;
-      background: var(--paper);
+      background: var(--page-background);
       color: var(--ink);
       font-family: var(--font-body);
       font-weight: 300;
@@ -47,8 +48,7 @@
       place-items: center;
       overflow: auto;
       padding: 32px 20px;
-      background:
-        radial-gradient(ellipse at 50% 46%, #fffdfa 0, #f8f3ed 58%, #efe5dc 100%);
+      background: var(--page-background);
       text-align: center;
       opacity: 1;
     }
