@@ -55,17 +55,20 @@
 
     .envelope-content { width: min(100%, 560px); }
     .envelope-monogram {
-      display: grid;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .12em;
       width: 58px;
       height: 58px;
-      place-items: center;
       margin: 0 auto 22px;
       border: 1px solid var(--gold);
       border-radius: 50%;
       color: var(--wine);
       font-family: var(--font-display);
-      font-size: 1.15rem;
-      letter-spacing: .08em;
+      font-size: 1.08rem;
+      letter-spacing: .02em;
+      white-space: nowrap;
     }
     .envelope-eyebrow {
       margin: 0;
@@ -94,7 +97,7 @@
       position: relative;
       width: min(100%, 470px);
       height: clamp(230px, 60vw, 310px);
-      margin: 36px auto 20px;
+      margin: 18px auto 12px;
       perspective: 1100px;
     }
     .envelope-letter {
@@ -104,7 +107,7 @@
       bottom: 12%;
       left: 9%;
       display: grid;
-      height: 78%;
+      height: 72%;
       align-content: center;
       padding: 18px;
       border: 1px solid var(--line);
@@ -494,7 +497,7 @@
     }
 
     @media (max-width: 620px) {
-      .envelope-stage { margin-top: 30px; }
+      .envelope-stage { margin-top: 14px; }
       .envelope-content { padding-bottom: 12px; }
       .site-nav { min-height: 60px; padding: 0 16px; }
       .nav-links { gap: 12px; }
@@ -521,7 +524,7 @@
 <body>
   <div class="envelope-intro" id="envelope-intro" role="dialog" aria-modal="true" aria-labelledby="envelope-title">
     <div class="envelope-content">
-      <div class="envelope-monogram" aria-hidden="true">J <span>&amp;</span> J</div>
+      <div class="envelope-monogram" aria-hidden="true"><span>J &amp; J</span></div>
       <p class="envelope-eyebrow">Together with their families</p>
       <h1 class="envelope-title" id="envelope-title">You’re invited</h1>
       <p class="envelope-date">February 20, 2027 · Dasmariñas City</p>
