@@ -45,7 +45,11 @@
     var requestOptions = options || {};
     var headers = new Headers(requestOptions.headers || {});
     headers.set("apikey", anonKey);
-    headers.set("Authorization", "Bearer " + (token || anonKey));
+    if (token) {
+      headers.set("Authorization", "Bearer " + token);
+    } else {
+      headers.delete("Authorization");
+    }
 
     return fetch(baseUrl + path, Object.assign({}, requestOptions, { headers: headers }))
       .then(function (response) {
@@ -255,7 +259,7 @@
       return Promise.all([loadRsvps(), loadGallery()]);
     }).catch(function (error) {
       console.error("Admin sign-in failed:", error);
-      setStatus(adminStatus, "Could not sign in. Check the admin email, password, and Supabase setup.");
+      setStatus(adminStatus, "Could not sign in: " + error.message);
     }).finally(function () {
       adminLoginSubmit.disabled = false;
     });
