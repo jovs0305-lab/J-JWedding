@@ -188,6 +188,8 @@
       media = document.createElement("video");
       media.controls = true;
       media.playsInline = true;
+      media.muted = true;
+      media.autoplay = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       media.preload = "metadata";
       media.setAttribute("aria-label", "Prenup video " + (galleryIndex + 1));
     } else {
@@ -213,6 +215,11 @@
     }
 
     photoGallery.replaceChildren(figure);
+    if (media.tagName === "VIDEO" && media.autoplay) {
+      media.play().catch(function () {
+        setStatus(galleryStatus, "Tap play to watch this video on your device.");
+      });
+    }
     Array.from(galleryDots.children).forEach(function (dot, dotIndex) {
       dot.setAttribute("aria-current", dotIndex === galleryIndex ? "true" : "false");
     });
