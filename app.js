@@ -11,9 +11,11 @@
   var allowedTypes = {
     "image/jpeg": "jpg",
     "image/png": "png",
-    "image/webp": "webp"
+    "image/webp": "webp",
+    "video/mp4": "mp4"
   };
   var maxPhotoBytes = 10 * 1024 * 1024;
+  var maxVideoBytes = 50 * 1024 * 1024;
   var envelopeIntro = document.getElementById("envelope-intro");
   var openInvitationButton = document.getElementById("open-invitation");
   var invitationSite = document.getElementById("invitation-site");
@@ -169,25 +171,40 @@
     return baseUrl + "/storage/v1/object/public/prenup-photos/" + safeName;
   }
 
+  function isVideo(item) {
+    return /\.mp4$/i.test(item.name);
+  }
+
   function showGallerySlide(index) {
     if (!galleryFiles.length) return;
+    var currentVideo = photoGallery.querySelector("video");
+    if (currentVideo) currentVideo.pause();
     galleryIndex = (index + galleryFiles.length) % galleryFiles.length;
     var item = galleryFiles[galleryIndex];
     var figure = document.createElement("figure");
-    var image = document.createElement("img");
-    image.src = publicPhotoUrl(item.name);
-    image.alt = "Prenup photo " + (galleryIndex + 1);
-    image.decoding = "async";
-    image.fetchPriority = "high";
+    var media;
     figure.className = "photo-card";
-    figure.appendChild(image);
+    if (isVideo(item)) {
+      media = document.createElement("video");
+      media.controls = true;
+      media.playsInline = true;
+      media.preload = "metadata";
+      media.setAttribute("aria-label", "Prenup video " + (galleryIndex + 1));
+    } else {
+      media = document.createElement("img");
+      media.alt = "Prenup photo " + (galleryIndex + 1);
+      media.decoding = "async";
+      media.fetchPriority = "high";
+    }
+    media.src = publicPhotoUrl(item.name);
+    figure.appendChild(media);
 
     if (accessToken) {
       var caption = document.createElement("figcaption");
       var removeButton = document.createElement("button");
       removeButton.type = "button";
       removeButton.className = "delete-button";
-      removeButton.textContent = "Remove photo";
+      removeButton.textContent = "Remove media";
       removeButton.addEventListener("click", function () {
         removePhoto(item.name, removeButton);
       });
@@ -211,7 +228,7 @@
 
     if (!galleryFiles.length) {
       galleryControls.hidden = true;
-      setStatus(galleryStatus, "Prenup photos will appear here soon.");
+      setStatus(galleryStatus, "Prenup photos and videos will appear here soon.");
       return;
     }
 
@@ -219,7 +236,7 @@
       var dot = document.createElement("button");
       dot.type = "button";
       dot.className = "gallery-dot";
-      dot.setAttribute("aria-label", "Show prenup photo " + (index + 1));
+      dot.setAttribute("aria-label", "Show prenup " + (isVideo(galleryFiles[index]) ? "video " : "photo ") + (index + 1));
       dot.setAttribute("aria-current", "false");
       dot.addEventListener("click", function () {
         showGallerySlide(index);
@@ -234,7 +251,7 @@
   }
 
   function loadGallery() {
-    setStatus(galleryStatus, "Loading photos…");
+    setStatus(galleryStatus, "Loading prenup media…");
     return api("/storage/v1/object/list/prenup-photos", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -246,7 +263,7 @@
       })
     }, accessToken).then(renderGallery).catch(function (error) {
       console.error("Prenup gallery could not be loaded:", error);
-      setStatus(galleryStatus, "Photos could not be loaded right now. Please try again later.");
+      setStatus(galleryStatus, "Prenup media could not be loaded right now. Please try again later.");
     });
   }
 
@@ -336,7 +353,7 @@
       body: JSON.stringify({ prefixes: [name] })
     }, accessToken).then(loadGallery).catch(function (error) {
       console.error("Prenup photo could not be removed:", error);
-      setStatus(galleryStatus, "This photo could not be removed. Please try again.");
+      setStatus(galleryStatus, "This item could not be removed. Please try again.");
       button.disabled = false;
     });
   }
@@ -348,18 +365,21 @@
     if (!files.length) return;
 
     var invalid = files.find(function (file) {
-      return !allowedTypes[file.type] || file.size > maxPhotoBytes;
+      return !allowedTypes[file.type]
+        || (file.type === "video/mp4" ? file.size > maxVideoBytes : file.size > maxPhotoBytes);
     });
     if (invalid) {
+      var isMp4 = invalid.type === "video/mp4";
       setStatus(photoUploadStatus, !allowedTypes[invalid.type]
-        ? "Choose only JPG, PNG, or WebP image files."
-        : "Each photo must be 10 MB or smaller.");
+        ? "Choose JPG, PNG, or WebP photos, or MP4 videos."
+        : isMp4 ? "Each MP4 video must be 50 MB or smaller." : "Each photo must be 10 MB or smaller.");
       return;
     }
 
     photoUploadSubmit.disabled = true;
-    setStatus(photoUploadStatus, "Uploading photos…");
-    var uploaded = 0;
+    setStatus(photoUploadStatus, "Uploading prenup media…");
+    var uploadedPhotos = 0;
+    var uploadedVideos = 0;
     var failures = [];
 
     files.reduce(function (chain, file) {
@@ -373,7 +393,8 @@
           },
           body: file
         }, accessToken).then(function () {
-          uploaded += 1;
+          if (file.type === "video/mp4") uploadedVideos += 1;
+          else uploadedPhotos += 1;
         }).catch(function (error) {
           console.error("Photo upload failed:", file.name, error);
           failures.push(file.name);
@@ -381,7 +402,10 @@
       });
     }, Promise.resolve()).then(function () {
       photoUploadForm.reset();
-      var summary = uploaded + (uploaded === 1 ? " photo uploaded." : " photos uploaded.");
+      var uploadedLabels = [];
+      if (uploadedPhotos) uploadedLabels.push(uploadedPhotos + (uploadedPhotos === 1 ? " photo" : " photos"));
+      if (uploadedVideos) uploadedLabels.push(uploadedVideos + (uploadedVideos === 1 ? " video" : " videos"));
+      var summary = uploadedLabels.length ? uploadedLabels.join(" and ") + " uploaded." : "No media was uploaded.";
       if (failures.length) summary += " Could not upload: " + failures.join(", ") + ".";
       setStatus(photoUploadStatus, summary);
       return loadGallery();

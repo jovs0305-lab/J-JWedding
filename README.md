@@ -19,7 +19,7 @@ The invitation is connected to its Supabase project through [`config.js`](config
    on conflict do nothing;
    ```
 
-The Supabase publishable key in `config.js` is public by design. **Never add a Supabase `service_role` or secret key to this repository.** Database row-level security limits public visitors to RSVP inserts and public photo viewing; only user IDs explicitly listed in `wedding_admins` can read RSVPs or manage photos. Uploaded prenup photos are public on the invitation. The storage bucket accepts JPG, PNG, and WebP files up to 10 MB each.
+The Supabase publishable key in `config.js` is public by design. **Never add a Supabase `service_role` or secret key to this repository.** Database row-level security limits public visitors to RSVP inserts and public photo viewing; only user IDs explicitly listed in `wedding_admins` can read RSVPs or manage photos. Uploaded prenup media is public on the invitation. The storage bucket accepts JPG, PNG, and WebP photos up to 10 MB and MP4 videos up to 50 MB each. Re-run `supabase-setup.sql` after pulling changes to update an existing bucket's allowed file types and size limit.
 
 ## Couple’s admin tools
 

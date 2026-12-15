@@ -49,8 +49,8 @@ values (
   'prenup-photos',
   'prenup-photos',
   true,
-  10485760,
-  array['image/jpeg', 'image/png', 'image/webp']
+  52428800,
+  array['image/jpeg', 'image/png', 'image/webp', 'video/mp4']
 )
 on conflict (id) do update set
   public = excluded.public,
