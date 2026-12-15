@@ -14,6 +14,9 @@
     "image/webp": "webp"
   };
   var maxPhotoBytes = 10 * 1024 * 1024;
+  var envelopeIntro = document.getElementById("envelope-intro");
+  var openInvitationButton = document.getElementById("open-invitation");
+  var invitationSite = document.getElementById("invitation-site");
 
   var countdown = document.getElementById("countdown");
   var countdownNote = document.getElementById("countdown-note");
@@ -43,6 +46,20 @@
 
   function setStatus(element, message) {
     element.textContent = message;
+  }
+
+  function openInvitation() {
+    if (envelopeIntro.classList.contains("is-opening")) return;
+    openInvitationButton.disabled = true;
+    envelopeIntro.classList.add("is-opening");
+
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.setTimeout(function () {
+      envelopeIntro.remove();
+      invitationSite.inert = false;
+      invitationSite.setAttribute("aria-hidden", "false");
+      document.querySelector(".nav-mark").focus({ preventScroll: true });
+    }, reducedMotion ? 50 : 1800);
   }
 
   function api(path, options, token) {
@@ -375,6 +392,7 @@
 
   rsvpAttending.addEventListener("change", toggleGuestCount);
   rsvpForm.addEventListener("submit", submitRsvp);
+  openInvitationButton.addEventListener("click", openInvitation);
   adminLogin.addEventListener("submit", signIn);
   document.getElementById("admin-signout").addEventListener("click", signOut);
   photoUploadForm.addEventListener("submit", uploadPhotos);
