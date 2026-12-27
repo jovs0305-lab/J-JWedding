@@ -546,7 +546,7 @@
     <a class="nav-mark" href="#" aria-label="Joven and Janice home">J <span class="ampersand">&amp;</span> J</a>
     <div class="nav-links">
       <a href="#celebrate-heading">The day</a>
-      <a href="#prenup">Our story</a>
+      <a href="#prenup" hidden>Our story</a>
       <a class="nav-rsvp" href="#rsvp">RSVP</a>
     </div>
   </nav>
@@ -602,7 +602,7 @@
       </div>
     </section>
 
-    <section id="prenup" aria-labelledby="prenup-heading">
+    <section id="prenup" hidden aria-labelledby="prenup-heading">
       <p class="section-kicker">A glimpse of our story</p>
       <h2 id="prenup-heading">Our prenup</h2>
       <p class="ornament" aria-hidden="true">✦ ✧ ✦</p>
@@ -634,8 +634,8 @@
             </select>
           </label>
           <label class="field guest-count-field" id="guest-count-field">Total number attending
-            <input name="guest_count" id="guest-count" type="number" min="1" step="1" value="1" inputmode="numeric" required>
-            <span class="hint">Include yourself in the count.</span>
+            <input name="guest_count" id="guest-count" type="number" min="1" max="2" step="1" value="1" inputmode="numeric" required>
+            <span class="hint">Maximum of 2, including yourself.</span>
           </label>
           <button class="primary-button" id="rsvp-submit" type="submit">Send RSVP</button>
           <p class="status" id="rsvp-status" role="status" aria-live="polite"></p>
@@ -689,6 +689,6 @@
   <footer>With love, Joven &amp; Janice</footer>
   </div>
   <script src="config.js"></script>
-  <script src="app.js?v=prenup-video-autoplay" defer></script>
+  <script src="app.js?v=max-2-guests" defer></script>
 </body>
 </html>

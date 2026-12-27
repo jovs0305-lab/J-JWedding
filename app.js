@@ -136,8 +136,8 @@
     var formData = new FormData(rsvpForm);
     var isAttending = formData.get("attending") === "yes";
     var count = isAttending ? Number(formData.get("guest_count")) : 0;
-    if (isAttending && (!Number.isSafeInteger(count) || count < 1)) {
-      setStatus(rsvpStatus, "Enter a whole number of at least 1 for your guest count.");
+    if (isAttending && (!Number.isSafeInteger(count) || count < 1 || count > 2)) {
+      setStatus(rsvpStatus, "Guest count must be 1 or 2, including yourself.");
       return;
     }
 
@@ -258,6 +258,8 @@
   }
 
   function loadGallery() {
+    // Skip loading while the prenup section is hidden in index.html
+    if (document.getElementById("prenup").hidden) return Promise.resolve();
     setStatus(galleryStatus, "Loading prenup media…");
     return api("/storage/v1/object/list/prenup-photos", {
       method: "POST",
